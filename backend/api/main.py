@@ -3,7 +3,7 @@ FastAPI Application for GST Fraud Detection System
 Provides REST API endpoints for fraud detection and risk analysis
 """
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Dict, Any, List, Optional
@@ -115,12 +115,21 @@ async def ingest_data(data: IngestDataRequest):
 
 
 @app.post("/detect-fraud")
-async def detect_fraud():
+async def detect_fraud(
+    current_system_date: Optional[str] = Query(
+        None,
+        description="Override system date for filing deadline checks (YYYY-MM-DD). Defaults to today.",
+        regex=r"^\d{4}-\d{2}-\d{2}$"
+    )
+):
     """
-    Run fraud detection analysis on ingested data
+    Run fraud detection analysis on ingested data.
+    
+    Optionally pass `current_system_date` (YYYY-MM-DD) to simulate a specific
+    point in time for filing deadline awareness.
     
     Returns:
-        Fraud detection results and risk scores
+        Fraud detection results, risk scores, and escalation levels
     """
     global current_graph, fraud_results, risk_scorer, audit_generator
     
@@ -128,15 +137,19 @@ async def detect_fraud():
         raise HTTPException(status_code=400, detail="No data ingested. Please call /ingest-data first.")
     
     try:
-        # Run fraud detection
-        detector = FraudDetector(current_graph)
+        # Run fraud detection with timeline awareness
+        detector = FraudDetector(current_graph, current_system_date=current_system_date)
         fraud_results = detector.detect_all_frauds()
+        compliance_scores = detector.get_compliance_scores()
         
-        # Calculate risk scores
-        risk_scores = risk_scorer.calculate_risk_scores(fraud_results)
+        # Calculate risk scores with compliance adjustment
+        risk_scores = risk_scorer.calculate_risk_scores(fraud_results, compliance_scores=compliance_scores)
         
-        # Initialize audit generator
-        audit_generator = AuditGenerator(current_graph, fraud_results, risk_scores)
+        # Initialize audit generator with timeline context
+        audit_generator = AuditGenerator(
+            current_graph, fraud_results, risk_scores,
+            current_system_date=current_system_date
+        )
         
         # Get statistics
         stats = risk_scorer.get_fraud_statistics()
@@ -144,6 +157,7 @@ async def detect_fraud():
         
         return {
             "status": "success",
+            "current_system_date": current_system_date or detector.current_date.isoformat(),
             "frauds_detected": len(fraud_results),
             "high_risk_companies": stats['risk_distribution']['HIGH'],
             "fraud_summary": stats,

@@ -1,3 +1,7 @@
+# Welcome to Your Miaoda Project
+Miaoda Application Link URL
+    URL:https://medo.dev/projects/app-9x0of61mjcht
+
 # GST Fraud Detection System
 
 A comprehensive Knowledge Graph-based GST fraud detection system that identifies fraudulent activities using graph algorithms and provides explainable audit reports.
@@ -207,7 +211,8 @@ Risk scores are calculated using weighted factors:
 - [ ] Neo4j integration for production-scale graphs
 - [ ] Real-time fraud detection
 - [ ] Machine learning-based pattern recognition
-- [ ] Graph visualization component
+- [ ] Graph visualization componen
+t
 - [ ] Export audit reports to PDF
 - [ ] Advanced filtering and search
 - [ ] User authentication and role-based access

@@ -1,19 +1,26 @@
 """
 Explainable Audit Generator
-Generates human-readable audit reports for fraud detections
+Generates human-readable audit reports with timeline and compliance context
 """
 
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from datetime import datetime
 
 
 class AuditGenerator:
     """Generates explainable audit reports for fraud investigations"""
     
-    def __init__(self, graph, fraud_results: List[Dict[str, Any]], risk_scores: Dict[str, Dict[str, Any]]):
+    def __init__(
+        self,
+        graph,
+        fraud_results: List[Dict[str, Any]],
+        risk_scores: Dict[str, Dict[str, Any]],
+        current_system_date: Optional[str] = None
+    ):
         self.graph = graph
         self.fraud_results = fraud_results
         self.risk_scores = risk_scores
+        self.current_system_date = current_system_date or datetime.now().strftime('%Y-%m-%d')
     
     def generate_company_audit(self, gstin: str) -> Dict[str, Any]:
         """
@@ -48,11 +55,16 @@ class AuditGenerator:
             'company_name': company_data.get('name', 'Unknown'),
             'status': company_data.get('status', 'active'),
             'audit_date': datetime.now().isoformat(),
+            'current_system_date': self.current_system_date,
+            'compliance_score': company_data.get('compliance_score', 100),
             'risk_profile': risk_profile,
+            'escalation_level': risk_profile.get('escalation_level', 'VALID'),
             'fraud_summary': {
                 'total_frauds': len(company_frauds),
                 'fraud_types': list(set(f['fraud_type'] for f in company_frauds)),
-                'highest_severity': self._get_highest_severity(company_frauds)
+                'highest_severity': self._get_highest_severity(company_frauds),
+                'has_provisional': any(f.get('provisional', False) for f in company_frauds),
+                'has_final': any(not f.get('provisional', True) for f in company_frauds)
             },
             'detailed_findings': self._format_detailed_findings(company_frauds),
             'transaction_summary': transaction_summary,
@@ -190,16 +202,30 @@ class AuditGenerator:
         }
     
     def _format_detailed_findings(self, frauds: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """Format fraud findings for audit report"""
+        """Format fraud findings for audit report with timeline context"""
         findings = []
         for fraud in frauds:
-            findings.append({
+            finding = {
                 'fraud_type': fraud['fraud_type'],
                 'severity': fraud['severity'],
                 'description': fraud['description'],
                 'evidence': fraud.get('evidence', {}),
-                'rule_triggered': self._get_rule_description(fraud['fraud_type'])
-            })
+                'rule_triggered': self._get_rule_description(fraud['fraud_type']),
+                'current_system_date': self.current_system_date,
+                'provisional': fraud.get('provisional', False),
+                'case_status': 'PROVISIONAL' if fraud.get('provisional', False) else 'FINAL',
+                'explanation': fraud.get('explanation', ''),
+                'risk_level': fraud.get('risk_level', fraud['severity'])
+            }
+            
+            # Add filing deadline from evidence if available
+            claims_detail = fraud.get('evidence', {}).get('claims_detail', [])
+            if claims_detail:
+                due_dates = [c.get('supplier_due_date') for c in claims_detail if c.get('supplier_due_date')]
+                if due_dates:
+                    finding['filing_deadline'] = due_dates[0]  # Primary deadline
+            
+            findings.append(finding)
         return findings
     
     def _get_rule_description(self, fraud_type: str) -> str:
@@ -207,6 +233,8 @@ class AuditGenerator:
         rules = {
             'FAKE_INVOICE_FRAUD': 'Rule: Company issued invoices but failed to file GSTR1 or filed with significant mismatches',
             'ITC_WITHOUT_PAYMENT': 'Rule: Company claimed Input Tax Credit from suppliers who did not pay tax to the government',
+            'PENDING_COMPLIANCE': 'Rule: Supplier tax payment is pending but within the GSTR3B filing window — provisional flag',
+            'ITC_DEFAULT_AFTER_DUE_DATE': 'Rule: Supplier failed to pay tax after the GSTR3B filing deadline — confirmed default',
             'CIRCULAR_TRADING': 'Rule: Detected circular transaction pattern where companies trade in a loop to inflate turnover',
             'MISSING_TRADER': 'Rule: Company claimed ITC but disappeared without paying tax (inactive/cancelled status)',
             'GSTIN_MISUSE': 'Rule: Detected unusual transaction patterns indicating potential GSTIN misuse'
@@ -225,6 +253,14 @@ class AuditGenerator:
         if 'ITC_WITHOUT_PAYMENT' in fraud_types:
             recommendations.append('Verify supplier tax payment status before allowing ITC claims')
             recommendations.append('Cross-check with supplier GSTR3B filings')
+        
+        if 'PENDING_COMPLIANCE' in fraud_types:
+            recommendations.append('Monitor supplier GSTR3B filing — payment still within deadline')
+            recommendations.append('Re-evaluate after filing deadline passes')
+        
+        if 'ITC_DEFAULT_AFTER_DUE_DATE' in fraud_types:
+            recommendations.append('Reverse or block ITC claims linked to defaulting suppliers')
+            recommendations.append('Initiate supplier investigation for non-payment post-deadline')
         
         if 'CIRCULAR_TRADING' in fraud_types:
             recommendations.append('Investigate all parties in the circular trading chain')

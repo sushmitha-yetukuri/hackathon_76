@@ -168,7 +168,9 @@
       "return_type": "GSTR1",
       "filing_status": "filed",
       "period": "2024-01",
-      "total_tax": 90000
+      "total_tax": 90000,
+      "return_due_date": "2024-02-11",
+      "filing_date": "2024-02-08"
     },
     {
       "return_id": "GSTR3B-2024-01-001",
@@ -177,7 +179,9 @@
       "filing_status": "filed",
       "period": "2024-01",
       "tax_paid": 85000,
-      "itc_claimed": 0
+      "itc_claimed": 0,
+      "return_due_date": "2024-02-20",
+      "filing_date": "2024-02-18"
     },
     {
       "return_id": "GSTR1-2024-01-002",
@@ -185,7 +189,9 @@
       "return_type": "GSTR1",
       "filing_status": "filed",
       "period": "2024-01",
-      "total_tax": 54000
+      "total_tax": 54000,
+      "return_due_date": "2024-02-11",
+      "filing_date": "2024-02-10"
     },
     {
       "return_id": "GSTR3B-2024-01-002",
@@ -194,7 +200,9 @@
       "filing_status": "filed",
       "period": "2024-01",
       "tax_paid": 20000,
-      "itc_claimed": 468000
+      "itc_claimed": 468000,
+      "return_due_date": "2024-02-20",
+      "filing_date": "2024-02-19"
     },
     {
       "return_id": "GSTR3B-2024-01-003",
@@ -203,7 +211,9 @@
       "filing_status": "filed",
       "period": "2024-01",
       "tax_paid": 150000,
-      "itc_claimed": 288000
+      "itc_claimed": 288000,
+      "return_due_date": "2024-02-20",
+      "filing_date": "2024-02-15"
     },
     {
       "return_id": "GSTR1-2024-02-001",
@@ -211,7 +221,9 @@
       "return_type": "GSTR1",
       "filing_status": "filed",
       "period": "2024-02",
-      "total_tax": 360000
+      "total_tax": 360000,
+      "return_due_date": "2024-03-11",
+      "filing_date": "2024-03-10"
     },
     {
       "return_id": "GSTR3B-2024-02-001",
@@ -220,7 +232,9 @@
       "filing_status": "filed",
       "period": "2024-02",
       "tax_paid": 50000,
-      "itc_claimed": 396000
+      "itc_claimed": 396000,
+      "return_due_date": "2024-03-20",
+      "filing_date": "2024-03-18"
     },
     {
       "return_id": "GSTR1-2024-02-002",
@@ -228,7 +242,9 @@
       "return_type": "GSTR1",
       "filing_status": "filed",
       "period": "2024-02",
-      "total_tax": 378000
+      "total_tax": 378000,
+      "return_due_date": "2024-03-11",
+      "filing_date": "2024-03-09"
     },
     {
       "return_id": "GSTR3B-2024-02-002",
@@ -237,7 +253,9 @@
       "filing_status": "filed",
       "period": "2024-02",
       "tax_paid": 40000,
-      "itc_claimed": 360000
+      "itc_claimed": 360000,
+      "return_due_date": "2024-03-20",
+      "filing_date": "2024-03-19"
     },
     {
       "return_id": "GSTR1-2024-02-003",
@@ -245,7 +263,9 @@
       "return_type": "GSTR1",
       "filing_status": "filed",
       "period": "2024-02",
-      "total_tax": 396000
+      "total_tax": 396000,
+      "return_due_date": "2024-03-11",
+      "filing_date": "2024-03-10"
     },
     {
       "return_id": "GSTR3B-2024-02-003",
@@ -254,7 +274,9 @@
       "filing_status": "filed",
       "period": "2024-02",
       "tax_paid": 45000,
-      "itc_claimed": 378000
+      "itc_claimed": 378000,
+      "return_due_date": "2024-03-20",
+      "filing_date": "2024-03-18"
     },
     {
       "return_id": "GSTR3B-2024-01-004",
@@ -263,7 +285,9 @@
       "filing_status": "filed",
       "period": "2024-01",
       "tax_paid": 5000,
-      "itc_claimed": 0
+      "itc_claimed": 0,
+      "return_due_date": "2024-02-20",
+      "filing_date": "2024-03-05"
     },
     {
       "return_id": "GSTR1-2024-02-004",
@@ -271,7 +295,9 @@
       "return_type": "GSTR1",
       "filing_status": "filed",
       "period": "2024-02",
-      "total_tax": 1710000
+      "total_tax": 1710000,
+      "return_due_date": "2024-03-11",
+      "filing_date": "2024-03-08"
     },
     {
       "return_id": "GSTR3B-2024-02-004",
@@ -280,7 +306,31 @@
       "filing_status": "filed",
       "period": "2024-02",
       "tax_paid": 1700000,
-      "itc_claimed": 0
+      "itc_claimed": 0,
+      "return_due_date": "2024-03-20",
+      "filing_date": "2024-03-15"
+    },
+    {
+      "return_id": "GSTR3B-2024-02-005",
+      "gstin": "22AABCU1111G1Z3",
+      "return_type": "GSTR3B",
+      "filing_status": "pending",
+      "period": "2024-02",
+      "tax_paid": 0,
+      "itc_claimed": 0,
+      "return_due_date": "2024-03-20",
+      "filing_date": null
+    },
+    {
+      "return_id": "GSTR3B-2024-01-005",
+      "gstin": "24AACCT1234E1Z5",
+      "return_type": "GSTR3B",
+      "filing_status": "not_filed",
+      "period": "2024-01",
+      "tax_paid": 0,
+      "itc_claimed": 0,
+      "return_due_date": "2024-02-20",
+      "filing_date": null
     }
   ]
 }

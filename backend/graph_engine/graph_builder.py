@@ -31,7 +31,8 @@ class GraphBuilder:
                 company['gstin'],
                 node_type='company',
                 name=company.get('name', ''),
-                status=company.get('status', 'active')
+                status=company.get('status', 'active'),
+                compliance_score=100  # Initial score, adjusted by fraud detector
             )
         
         # Add invoice nodes and edges
@@ -80,7 +81,9 @@ class GraphBuilder:
                 filing_status=return_data.get('filing_status', 'filed'),
                 period=return_data.get('period', ''),
                 total_tax=return_data.get('total_tax', 0),
-                itc_claimed=return_data.get('itc_claimed', 0)
+                itc_claimed=return_data.get('itc_claimed', 0),
+                return_due_date=return_data.get('return_due_date', ''),
+                filing_date=return_data.get('filing_date', '')
             )
             
             # Add filing edges

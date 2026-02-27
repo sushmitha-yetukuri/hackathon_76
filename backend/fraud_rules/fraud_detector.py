@@ -1,18 +1,26 @@
 """
 Fraud Detection Rules Module
-Implements 5 types of GST fraud detection using graph algorithms
+Implements GST fraud detection using graph algorithms with filing timeline awareness
 """
 
 import networkx as nx
-from typing import List, Dict, Any, Set, Tuple
+from typing import List, Dict, Any, Set, Tuple, Optional
+from datetime import datetime, date
 
 
 class FraudDetector:
     """Detects various types of GST fraud using graph traversal and analysis"""
     
-    def __init__(self, graph: nx.DiGraph):
+    def __init__(self, graph: nx.DiGraph, current_system_date: Optional[str] = None):
         self.graph = graph
         self.fraud_results = []
+        self.compliance_scores: Dict[str, int] = {}
+        
+        # Parse configurable system date (defaults to today)
+        if current_system_date:
+            self.current_date = datetime.strptime(current_system_date, '%Y-%m-%d').date()
+        else:
+            self.current_date = date.today()
     
     def detect_all_frauds(self) -> List[Dict[str, Any]]:
         """Run all fraud detection rules and return results"""
@@ -21,11 +29,19 @@ class FraudDetector:
         # Get all company nodes
         companies = [n for n, d in self.graph.nodes(data=True) if d.get('node_type') == 'company']
         
+        # Step 1: Calculate compliance scores for all companies
+        self.compliance_scores = self._calculate_compliance_scores(companies)
+        
+        # Store scores on graph nodes for downstream access
+        for gstin, score in self.compliance_scores.items():
+            if gstin in self.graph.nodes:
+                self.graph.nodes[gstin]['compliance_score'] = score
+        
         for company in companies:
             # Rule 1: Fake Invoice Fraud
             self._detect_fake_invoice_fraud(company)
             
-            # Rule 2: ITC Claimed Without Tax Payment
+            # Rule 2: ITC Claimed Without Tax Payment (timeline-aware)
             self._detect_itc_without_payment(company)
             
             # Rule 3: Missing Trader Fraud
@@ -38,6 +54,66 @@ class FraudDetector:
         self._detect_circular_trading()
         
         return self.fraud_results
+    
+    def get_compliance_scores(self) -> Dict[str, int]:
+        """Return calculated compliance scores per company"""
+        return self.compliance_scores
+    
+    def _calculate_compliance_scores(self, companies: List[str]) -> Dict[str, int]:
+        """
+        Calculate compliance score per supplier.
+        
+        Scoring:
+        - Base: 100
+        - -20 per late filing (filing_date > return_due_date)
+        - -30 per unpaid tax after GSTR3B deadline
+        - -10 if company status is inactive/cancelled/suspended
+        """
+        scores = {}
+        
+        for company in companies:
+            score = 100
+            company_data = self.graph.nodes[company]
+            
+            # Penalty for inactive/cancelled/suspended status
+            if company_data.get('status') in ('inactive', 'cancelled', 'suspended'):
+                score -= 10
+            
+            # Iterate return nodes connected to this company
+            for successor in self.graph.successors(company):
+                node_data = self.graph.nodes[successor]
+                if node_data.get('node_type') != 'return':
+                    continue
+                
+                due_date_str = node_data.get('return_due_date', '')
+                filing_date_str = node_data.get('filing_date', '')
+                
+                # Late filing penalty
+                if due_date_str and filing_date_str:
+                    try:
+                        due_dt = datetime.strptime(due_date_str, '%Y-%m-%d').date()
+                        filing_dt = datetime.strptime(filing_date_str, '%Y-%m-%d').date()
+                        if filing_dt > due_dt:
+                            score -= 20
+                    except ValueError:
+                        pass
+                
+                # Unpaid tax after GSTR3B deadline
+                if node_data.get('return_type') == 'GSTR3B' and due_date_str:
+                    try:
+                        due_dt = datetime.strptime(due_date_str, '%Y-%m-%d').date()
+                    except ValueError:
+                        continue
+                    
+                    edge_data = self.graph.edges[company, successor]
+                    tax_paid = edge_data.get('tax_paid', edge_data.get('amount', 0))
+                    
+                    if tax_paid <= 0 and self.current_date > due_dt:
+                        score -= 30
+            
+            scores[company] = max(0, min(100, score))
+        
+        return scores
     
     def _detect_fake_invoice_fraud(self, gstin: str):
         """
@@ -103,8 +179,11 @@ class FraudDetector:
     
     def _detect_itc_without_payment(self, gstin: str):
         """
-        Detect ITC claimed without tax payment:
-        Company claims ITC but supplier hasn't paid tax
+        Detect ITC claimed without tax payment (timeline-aware):
+        
+        If supplier tax is unpaid:
+          - If current_date <= due_date → PENDING_COMPLIANCE (LOW risk)
+          - If current_date > due_date  → ITC_DEFAULT_AFTER_DUE_DATE (HIGH risk)
         """
         # Get all invoices where this company claimed ITC
         claimed_itc_invoices = []
@@ -119,8 +198,9 @@ class FraudDetector:
         if not claimed_itc_invoices:
             return
         
-        # For each invoice, check if issuer paid tax
-        fraudulent_claims = []
+        pending_claims = []   # Within filing window
+        defaulted_claims = [] # Past filing deadline
+        
         for claim in claimed_itc_invoices:
             invoice_id = claim['invoice_id']
             
@@ -143,27 +223,94 @@ class FraudDetector:
                     tax_paid = True
                     break
             
-            if not tax_paid:
-                fraudulent_claims.append({
-                    'invoice_id': invoice_id,
-                    'issuer': issuer,
-                    'itc_amount': claim['itc_amount']
-                })
+            if tax_paid:
+                continue
+            
+            # Supplier has NOT paid tax — check GSTR3B filing deadline
+            supplier_due_date = self._get_supplier_gstr3b_due_date(issuer)
+            
+            claim_detail = {
+                'invoice_id': invoice_id,
+                'issuer': issuer,
+                'itc_amount': claim['itc_amount'],
+                'supplier_due_date': supplier_due_date.isoformat() if supplier_due_date else None,
+                'current_system_date': self.current_date.isoformat()
+            }
+            
+            if supplier_due_date and self.current_date <= supplier_due_date:
+                # Filing window still open
+                pending_claims.append(claim_detail)
+            else:
+                # Past deadline or no GSTR3B found at all
+                defaulted_claims.append(claim_detail)
         
-        if fraudulent_claims:
-            total_fraudulent_itc = sum(c['itc_amount'] for c in fraudulent_claims)
+        # Emit PENDING_COMPLIANCE results
+        if pending_claims:
+            total_pending_itc = sum(c['itc_amount'] for c in pending_claims)
             self.fraud_results.append({
-                'fraud_type': 'ITC_WITHOUT_PAYMENT',
+                'fraud_type': 'PENDING_COMPLIANCE',
+                'gstin': gstin,
+                'severity': 'MEDIUM',
+                'risk_level': 'LOW',
+                'description': f'Supplier tax payment still within filing window for ITC of {total_pending_itc:.2f}',
+                'explanation': 'Supplier tax payment still within filing window',
+                'provisional': True,
+                'evidence': {
+                    'pending_claims': len(pending_claims),
+                    'total_itc': total_pending_itc,
+                    'suppliers': [c['issuer'] for c in pending_claims],
+                    'claims_detail': pending_claims
+                },
+                'involved_entities': (
+                    [gstin]
+                    + [c['invoice_id'] for c in pending_claims]
+                    + [c['issuer'] for c in pending_claims]
+                )
+            })
+        
+        # Emit ITC_DEFAULT_AFTER_DUE_DATE results
+        if defaulted_claims:
+            total_defaulted_itc = sum(c['itc_amount'] for c in defaulted_claims)
+            self.fraud_results.append({
+                'fraud_type': 'ITC_DEFAULT_AFTER_DUE_DATE',
                 'gstin': gstin,
                 'severity': 'HIGH',
-                'description': f'Claimed ITC of {total_fraudulent_itc:.2f} from suppliers who did not pay tax',
+                'risk_level': 'HIGH',
+                'description': f'Supplier failed to pay tax after filing deadline for ITC of {total_defaulted_itc:.2f}',
+                'explanation': 'Supplier failed to pay tax after filing deadline',
+                'provisional': False,
                 'evidence': {
-                    'fraudulent_claims': len(fraudulent_claims),
-                    'total_itc': total_fraudulent_itc,
-                    'suppliers': [c['issuer'] for c in fraudulent_claims]
+                    'defaulted_claims': len(defaulted_claims),
+                    'total_itc': total_defaulted_itc,
+                    'suppliers': [c['issuer'] for c in defaulted_claims],
+                    'claims_detail': defaulted_claims
                 },
-                'involved_entities': [gstin] + [c['invoice_id'] for c in fraudulent_claims] + [c['issuer'] for c in fraudulent_claims]
+                'involved_entities': (
+                    [gstin]
+                    + [c['invoice_id'] for c in defaulted_claims]
+                    + [c['issuer'] for c in defaulted_claims]
+                )
             })
+    
+    def _get_supplier_gstr3b_due_date(self, issuer: str) -> Optional[date]:
+        """
+        Find the latest GSTR3B return_due_date for a supplier.
+        Returns None if no GSTR3B return node is found.
+        """
+        latest_due = None
+        for successor in self.graph.successors(issuer):
+            node_data = self.graph.nodes[successor]
+            if (node_data.get('node_type') == 'return'
+                    and node_data.get('return_type') == 'GSTR3B'):
+                due_str = node_data.get('return_due_date', '')
+                if due_str:
+                    try:
+                        due_dt = datetime.strptime(due_str, '%Y-%m-%d').date()
+                        if latest_due is None or due_dt > latest_due:
+                            latest_due = due_dt
+                    except ValueError:
+                        pass
+        return latest_due
     
     def _detect_circular_trading(self):
         """
