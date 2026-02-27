@@ -1,91 +1,222 @@
-# Welcome to Your Miaoda Project
+# GST Fraud Detection System
 
-## Project Info
+A comprehensive Knowledge Graph-based GST fraud detection system that identifies fraudulent activities using graph algorithms and provides explainable audit reports.
 
-## Project Directory
+## Features
 
+### Fraud Detection Types
+1. **Fake Invoice Fraud** - Detects companies issuing invoices without filing GSTR1
+2. **ITC Without Payment** - Identifies ITC claims from suppliers who didn't pay tax
+3. **Circular Trading** - Finds cycles in transaction graph
+4. **Missing Trader** - Detects inactive companies with unpaid tax liabilities
+5. **GSTIN Misuse** - Identifies unusual transaction patterns
+
+### Key Capabilities
+- ✅ Knowledge graph construction using NetworkX
+- ✅ Multi-hop relationship detection
+- ✅ Cycle detection for circular trading
+- ✅ Risk scoring and categorization (HIGH/MEDIUM/LOW)
+- ✅ Explainable audit reports
+- ✅ Interactive dashboard with visualizations
+- ✅ Company risk profiles
+- ✅ Invoice audit trails
+
+## Architecture
+
+### Backend (Python FastAPI)
 ```
-├── README.md # Documentation
-├── components.json # Component library configuration
-├── index.html # Entry file
-├── package.json # Package management
-├── postcss.config.js # PostCSS configuration
-├── public # Static resources directory
-│   ├── favicon.png # Icon
-│   └── images # Image resources
-├── src # Source code directory
-│   ├── App.tsx # Entry file
-│   ├── components # Components directory
-│   ├── context # Context directory
-│   ├── db # Database configuration directory
-│   ├── hooks # Common hooks directory
-│   ├── index.css # Global styles
-│   ├── layout # Layout directory
-│   ├── lib # Utility library directory
-│   ├── main.tsx # Entry file
-│   ├── routes.tsx # Routing configuration
-│   ├── pages # Pages directory
-│   ├── services # Database interaction directory
-│   ├── types # Type definitions directory
-├── tsconfig.app.json # TypeScript frontend configuration file
-├── tsconfig.json # TypeScript configuration file
-├── tsconfig.node.json # TypeScript Node.js configuration file
-└── vite.config.ts # Vite configuration file
-```
-
-## Tech Stack
-
-Vite, TypeScript, React, Supabase
-
-## Development Guidelines
-
-### How to edit code locally?
-
-You can choose [VSCode](https://code.visualstudio.com/Download) or any IDE you prefer. The only requirement is to have Node.js and npm installed.
-
-### Environment Requirements
-
-```
-# Node.js ≥ 20
-# npm ≥ 10
-Example:
-# node -v   # v20.18.3
-# npm -v    # 10.8.2
+backend/
+├── graph_engine/
+│   └── graph_builder.py      # NetworkX graph construction
+├── fraud_rules/
+│   └── fraud_detector.py     # Fraud detection algorithms
+├── risk_scoring/
+│   ├── risk_scorer.py        # Risk calculation
+│   └── audit_generator.py    # Audit report generation
+├── api/
+│   └── main.py               # FastAPI application
+└── mock_data.json            # Sample dataset
 ```
 
-### Installing Node.js on Windows
-
+### Frontend (React + TypeScript)
 ```
-# Step 1: Visit the Node.js official website: https://nodejs.org/, click download. The website will automatically suggest a suitable version (32-bit or 64-bit) for your system.
-# Step 2: Run the installer: Double-click the downloaded installer to run it.
-# Step 3: Complete the installation: Follow the installation wizard to complete the process.
-# Step 4: Verify installation: Open Command Prompt (cmd) or your IDE terminal, and type `node -v` and `npm -v` to check if Node.js and npm are installed correctly.
-```
-
-### Installing Node.js on macOS
-
-```
-# Step 1: Using Homebrew (Recommended method): Open Terminal. Type the command `brew install node` and press Enter. If Homebrew is not installed, you need to install it first by running the following command in Terminal:
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-Alternatively, use the official installer: Visit the Node.js official website. Download the macOS .pkg installer. Open the downloaded .pkg file and follow the prompts to complete the installation.
-# Step 2: Verify installation: Open Command Prompt (cmd) or your IDE terminal, and type `node -v` and `npm -v` to check if Node.js and npm are installed correctly.
-```
-
-### After installation, follow these steps:
-
-```
-# Step 1: Download the code package
-# Step 2: Extract the code package
-# Step 3: Open the code package with your IDE and navigate into the code directory
-# Step 4: In the IDE terminal, run the command to install dependencies: npm i
-# Step 5: In the IDE terminal, run the command to start the development server: npm run dev -- --host 127.0.0.1
-# Step 6: if step 5 failed, try this command to start the development server: npx vite --host 127.0.0.1
+src/
+├── components/
+│   ├── layouts/
+│   │   └── MainLayout.tsx    # Main app layout with sidebar
+│   └── ui/                   # shadcn/ui components
+├── pages/
+│   ├── Dashboard.tsx         # Overview and statistics
+│   ├── FraudAlerts.tsx       # Fraud list with filters
+│   ├── Companies.tsx         # Company list
+│   ├── CompanyDetail.tsx     # Detailed company analysis
+│   ├── Invoices.tsx          # Invoice list
+│   ├── InvoiceAudit.tsx      # Invoice audit trail
+│   └── DataIngestion.tsx     # Data loading interface
+├── services/
+│   └── api.ts                # API client
+└── types/
+    └── types.ts              # TypeScript definitions
 ```
 
-### How to develop backend services?
+## Getting Started
 
-Configure environment variables and install relevant dependencies.If you need to use a database, please use the official version of Supabase.
+### Prerequisites
+- Python 3.8+
+- Node.js 16+
+- pnpm
 
-## Learn More
+### Backend Setup
 
-You can also check the help documentation: Download and Building the app（ [https://intl.cloud.baidu.com/en/doc/MIAODA/s/download-and-building-the-app-en](https://intl.cloud.baidu.com/en/doc/MIAODA/s/download-and-building-the-app-en)）to learn more detailed content.
+1. Install Python dependencies:
+```bash
+cd backend
+pip install -r requirements.txt
+```
+
+2. Start the FastAPI server:
+```bash
+cd backend/api
+python main.py
+```
+
+The API will be available at `http://localhost:8000`
+
+API documentation: `http://localhost:8000/docs`
+
+### Frontend Setup
+
+1. Install dependencies:
+```bash
+pnpm install
+```
+
+2. The frontend is already configured to connect to the backend at `http://localhost:8000`
+
+## Usage
+
+### Step 1: Start Backend
+```bash
+cd backend/api
+python main.py
+```
+
+### Step 2: Access Frontend
+Open the application in your browser (the development environment will provide the URL)
+
+### Step 3: Ingest Data
+1. Navigate to "Data Ingestion" page
+2. Click "Ingest Mock Data" to load the sample dataset
+3. Click "Run Fraud Detection" to analyze the data
+
+### Step 4: Explore Results
+- **Dashboard**: View overall statistics and high-risk companies
+- **Fraud Alerts**: Browse all detected fraud cases with filters
+- **Companies**: View company risk profiles
+- **Invoices**: Explore invoice audit trails
+
+## API Endpoints
+
+### POST /ingest-data
+Ingest GST data and build knowledge graph
+
+**Request:**
+```json
+{
+  "companies": [...],
+  "invoices": [...],
+  "returns": [...]
+}
+```
+
+### POST /detect-fraud
+Run fraud detection analysis
+
+**Response:**
+```json
+{
+  "status": "success",
+  "frauds_detected": 15,
+  "high_risk_companies": 5,
+  "fraud_summary": {...}
+}
+```
+
+### GET /company-risk/{gstin}
+Get detailed risk profile for a company
+
+### GET /invoice-audit/{invoice_id}
+Get audit trail for a specific invoice
+
+### GET /fraud-statistics
+Get overall fraud statistics
+
+## Mock Dataset
+
+The included mock dataset contains:
+- **10 companies** with various statuses (active, inactive, cancelled)
+- **12 invoices** demonstrating different fraud patterns
+- **14 GST returns** (GSTR1 and GSTR3B)
+
+### Fraud Examples in Dataset:
+1. **FakeInvoice Corp** - Issues invoices without filing GSTR1
+2. **Phantom Enterprises** - Missing trader (inactive status)
+3. **CircleOne/Two/Three** - Circular trading pattern
+4. **Missing Trader Ltd** - Claimed ITC but didn't pay tax
+
+## Technology Stack
+
+### Backend
+- **FastAPI** - Modern Python web framework
+- **NetworkX** - Graph analysis library
+- **Pydantic** - Data validation
+- **Uvicorn** - ASGI server
+
+### Frontend
+- **React 18** - UI library
+- **TypeScript** - Type safety
+- **Tailwind CSS** - Styling
+- **shadcn/ui** - Component library
+- **React Router** - Navigation
+- **Axios** - HTTP client
+- **Recharts** - Data visualization
+
+## Risk Scoring Algorithm
+
+Risk scores are calculated using weighted factors:
+
+**Severity Weights:**
+- HIGH: 10 points
+- MEDIUM: 5 points
+- LOW: 2 points
+
+**Fraud Type Weights:**
+- Circular Trading: 2.5x
+- ITC Without Payment: 2.0x
+- Missing Trader: 2.0x
+- Fake Invoice: 1.5x
+- GSTIN Misuse: 1.0x
+
+**Risk Categories:**
+- HIGH: Score ≥ 30
+- MEDIUM: Score ≥ 15
+- LOW: Score < 15
+
+## Future Enhancements
+
+- [ ] Neo4j integration for production-scale graphs
+- [ ] Real-time fraud detection
+- [ ] Machine learning-based pattern recognition
+- [ ] Graph visualization component
+- [ ] Export audit reports to PDF
+- [ ] Advanced filtering and search
+- [ ] User authentication and role-based access
+- [ ] Historical trend analysis
+
+## License
+
+© 2026 GST Fraud Detection System
+
+## Support
+
+For issues or questions, please refer to the API documentation at `http://localhost:8000/docs`

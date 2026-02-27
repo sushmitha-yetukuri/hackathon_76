@@ -1,0 +1,286 @@
+{
+  "companies": [
+    {
+      "gstin": "27AABCU9603R1ZM",
+      "name": "TechCorp Industries Ltd",
+      "status": "active"
+    },
+    {
+      "gstin": "29AAFCD5862R1ZR",
+      "name": "Global Traders Pvt Ltd",
+      "status": "active"
+    },
+    {
+      "gstin": "24AACCT1234E1Z5",
+      "name": "Phantom Enterprises",
+      "status": "inactive"
+    },
+    {
+      "gstin": "09AADCB2230M1ZX",
+      "name": "CircleOne Trading Co",
+      "status": "active"
+    },
+    {
+      "gstin": "06AADCB2231M1ZY",
+      "name": "CircleTwo Distributors",
+      "status": "active"
+    },
+    {
+      "gstin": "19AADCB2232M1ZZ",
+      "name": "CircleThree Suppliers",
+      "status": "active"
+    },
+    {
+      "gstin": "33AABCS1234D1Z1",
+      "name": "Missing Trader Ltd",
+      "status": "cancelled"
+    },
+    {
+      "gstin": "07AABCT5678F1Z2",
+      "name": "Legitimate Business Inc",
+      "status": "active"
+    },
+    {
+      "gstin": "22AABCU1111G1Z3",
+      "name": "FakeInvoice Corp",
+      "status": "active"
+    },
+    {
+      "gstin": "36AABCV2222H1Z4",
+      "name": "HighVolume Traders",
+      "status": "active"
+    }
+  ],
+  "invoices": [
+    {
+      "invoice_id": "INV-2024-001",
+      "issuer_gstin": "27AABCU9603R1ZM",
+      "recipient_gstin": "29AAFCD5862R1ZR",
+      "amount": 500000,
+      "tax_amount": 90000,
+      "date": "2024-01-15",
+      "invoice_type": "B2B"
+    },
+    {
+      "invoice_id": "INV-2024-002",
+      "issuer_gstin": "29AAFCD5862R1ZR",
+      "recipient_gstin": "07AABCT5678F1Z2",
+      "amount": 300000,
+      "tax_amount": 54000,
+      "date": "2024-01-20",
+      "invoice_type": "B2B"
+    },
+    {
+      "invoice_id": "INV-2024-003",
+      "issuer_gstin": "22AABCU1111G1Z3",
+      "recipient_gstin": "29AAFCD5862R1ZR",
+      "amount": 800000,
+      "tax_amount": 144000,
+      "date": "2024-02-01",
+      "invoice_type": "B2B"
+    },
+    {
+      "invoice_id": "INV-2024-004",
+      "issuer_gstin": "22AABCU1111G1Z3",
+      "recipient_gstin": "07AABCT5678F1Z2",
+      "amount": 600000,
+      "tax_amount": 108000,
+      "date": "2024-02-05",
+      "invoice_type": "B2B"
+    },
+    {
+      "invoice_id": "INV-2024-005",
+      "issuer_gstin": "24AACCT1234E1Z5",
+      "recipient_gstin": "29AAFCD5862R1ZR",
+      "amount": 1200000,
+      "tax_amount": 216000,
+      "date": "2024-01-10",
+      "invoice_type": "B2B"
+    },
+    {
+      "invoice_id": "INV-2024-006",
+      "issuer_gstin": "09AADCB2230M1ZX",
+      "recipient_gstin": "06AADCB2231M1ZY",
+      "amount": 2000000,
+      "tax_amount": 360000,
+      "date": "2024-02-10",
+      "invoice_type": "B2B"
+    },
+    {
+      "invoice_id": "INV-2024-007",
+      "issuer_gstin": "06AADCB2231M1ZY",
+      "recipient_gstin": "19AADCB2232M1ZZ",
+      "amount": 2100000,
+      "tax_amount": 378000,
+      "date": "2024-02-15",
+      "invoice_type": "B2B"
+    },
+    {
+      "invoice_id": "INV-2024-008",
+      "issuer_gstin": "19AADCB2232M1ZZ",
+      "recipient_gstin": "09AADCB2230M1ZX",
+      "amount": 2200000,
+      "tax_amount": 396000,
+      "date": "2024-02-20",
+      "invoice_type": "B2B"
+    },
+    {
+      "invoice_id": "INV-2024-009",
+      "issuer_gstin": "33AABCS1234D1Z1",
+      "recipient_gstin": "29AAFCD5862R1ZR",
+      "amount": 900000,
+      "tax_amount": 162000,
+      "date": "2024-01-25",
+      "invoice_type": "B2B"
+    },
+    {
+      "invoice_id": "INV-2024-010",
+      "issuer_gstin": "33AABCS1234D1Z1",
+      "recipient_gstin": "07AABCT5678F1Z2",
+      "amount": 700000,
+      "tax_amount": 126000,
+      "date": "2024-01-28",
+      "invoice_type": "B2B"
+    },
+    {
+      "invoice_id": "INV-2024-011",
+      "issuer_gstin": "36AABCV2222H1Z4",
+      "recipient_gstin": "29AAFCD5862R1ZR",
+      "amount": 5000000,
+      "tax_amount": 900000,
+      "date": "2024-02-25",
+      "invoice_type": "B2B"
+    },
+    {
+      "invoice_id": "INV-2024-012",
+      "issuer_gstin": "36AABCV2222H1Z4",
+      "recipient_gstin": "07AABCT5678F1Z2",
+      "amount": 4500000,
+      "tax_amount": 810000,
+      "date": "2024-02-28",
+      "invoice_type": "B2B"
+    }
+  ],
+  "returns": [
+    {
+      "return_id": "GSTR1-2024-01-001",
+      "gstin": "27AABCU9603R1ZM",
+      "return_type": "GSTR1",
+      "filing_status": "filed",
+      "period": "2024-01",
+      "total_tax": 90000
+    },
+    {
+      "return_id": "GSTR3B-2024-01-001",
+      "gstin": "27AABCU9603R1ZM",
+      "return_type": "GSTR3B",
+      "filing_status": "filed",
+      "period": "2024-01",
+      "tax_paid": 85000,
+      "itc_claimed": 0
+    },
+    {
+      "return_id": "GSTR1-2024-01-002",
+      "gstin": "29AAFCD5862R1ZR",
+      "return_type": "GSTR1",
+      "filing_status": "filed",
+      "period": "2024-01",
+      "total_tax": 54000
+    },
+    {
+      "return_id": "GSTR3B-2024-01-002",
+      "gstin": "29AAFCD5862R1ZR",
+      "return_type": "GSTR3B",
+      "filing_status": "filed",
+      "period": "2024-01",
+      "tax_paid": 20000,
+      "itc_claimed": 468000
+    },
+    {
+      "return_id": "GSTR3B-2024-01-003",
+      "gstin": "07AABCT5678F1Z2",
+      "return_type": "GSTR3B",
+      "filing_status": "filed",
+      "period": "2024-01",
+      "tax_paid": 150000,
+      "itc_claimed": 288000
+    },
+    {
+      "return_id": "GSTR1-2024-02-001",
+      "gstin": "09AADCB2230M1ZX",
+      "return_type": "GSTR1",
+      "filing_status": "filed",
+      "period": "2024-02",
+      "total_tax": 360000
+    },
+    {
+      "return_id": "GSTR3B-2024-02-001",
+      "gstin": "09AADCB2230M1ZX",
+      "return_type": "GSTR3B",
+      "filing_status": "filed",
+      "period": "2024-02",
+      "tax_paid": 50000,
+      "itc_claimed": 396000
+    },
+    {
+      "return_id": "GSTR1-2024-02-002",
+      "gstin": "06AADCB2231M1ZY",
+      "return_type": "GSTR1",
+      "filing_status": "filed",
+      "period": "2024-02",
+      "total_tax": 378000
+    },
+    {
+      "return_id": "GSTR3B-2024-02-002",
+      "gstin": "06AADCB2231M1ZY",
+      "return_type": "GSTR3B",
+      "filing_status": "filed",
+      "period": "2024-02",
+      "tax_paid": 40000,
+      "itc_claimed": 360000
+    },
+    {
+      "return_id": "GSTR1-2024-02-003",
+      "gstin": "19AADCB2232M1ZZ",
+      "return_type": "GSTR1",
+      "filing_status": "filed",
+      "period": "2024-02",
+      "total_tax": 396000
+    },
+    {
+      "return_id": "GSTR3B-2024-02-003",
+      "gstin": "19AADCB2232M1ZZ",
+      "return_type": "GSTR3B",
+      "filing_status": "filed",
+      "period": "2024-02",
+      "tax_paid": 45000,
+      "itc_claimed": 378000
+    },
+    {
+      "return_id": "GSTR3B-2024-01-004",
+      "gstin": "33AABCS1234D1Z1",
+      "return_type": "GSTR3B",
+      "filing_status": "filed",
+      "period": "2024-01",
+      "tax_paid": 5000,
+      "itc_claimed": 0
+    },
+    {
+      "return_id": "GSTR1-2024-02-004",
+      "gstin": "36AABCV2222H1Z4",
+      "return_type": "GSTR1",
+      "filing_status": "filed",
+      "period": "2024-02",
+      "total_tax": 1710000
+    },
+    {
+      "return_id": "GSTR3B-2024-02-004",
+      "gstin": "36AABCV2222H1Z4",
+      "return_type": "GSTR3B",
+      "filing_status": "filed",
+      "period": "2024-02",
+      "tax_paid": 1700000,
+      "itc_claimed": 0
+    }
+  ]
+}
